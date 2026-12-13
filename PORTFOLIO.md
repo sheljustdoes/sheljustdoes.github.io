@@ -6,7 +6,7 @@ what each one does, how it works, what it has actually produced, and where it st
 Maintained as the canonical reference for these projects. When a project changes
 materially, this file changes with it.
 
-**Last updated:** 2026-10-14
+**Last updated:** 2026-12-12
 
 **How this index is organized**
 
@@ -831,13 +831,14 @@ pluggable data layer behind a single adapter seam, through which storage moved f
 Apps Script backend to Neon Postgres before launch.
 
 ### cella — household entertainment hub
-**Status:** Shipped · FastAPI, SvelteKit, Python · about 220 API endpoints across 46 routers, about 3,800 tests, 226 tagged releases
+**Status:** Shipped · FastAPI, SvelteKit, Python · about 290 API endpoints across 57 routers, about 4,700 tests, 251 tagged releases
 
 Cella is the entertainment hub for one household, with Home Assistant as its hosting backbone.
-Its music section, Audire, is the only section live today: a curation and library-management
+It has three sections, each switched on separately: music (Audire), video (Spectare) and books
+(Legere). Audire, the first and largest, is a curation and library-management
 platform for music the household already owns, packaged and deployed as a Home Assistant
-add-on. FastAPI backend of about 220 endpoints across 46 routers, with interactive OpenAPI docs,
-a SvelteKit web client, a native macOS launcher, and a background queue worker behind nginx,
+add-on. FastAPI backend of about 290 endpoints across 57 routers, with interactive OpenAPI docs,
+a SvelteKit web client and a native macOS launcher behind nginx,
 with Navidrome for streaming over the Subsonic API, library synchronization,
 ReplayGain normalization, cover art handling, and metadata enrichment from MusicBrainz and
 Wikipedia, with Apple's iTunes catalog and then Discogs as fallbacks for the singles, session
@@ -870,6 +871,20 @@ covers and artist photos alike, is written where the streaming server and every 
 the same cautious way: only lossless files (ALAC, FLAC, WAV) are converted to 256 kbps AAC,
 never an already lossy MP3 or Opus, with a preview first, an optional cap on how many files a
 run converts, and the originals quarantined until someone empties them.
+
+The other sections share the same core: one menu built from each section's manifest, one
+search, one Home with a tile per section, and admin-only Manage pages under each section.
+Spectare runs Jellyfin inside the add-on for the household's films and shows. Legere reads
+ebooks (EPUB) in the browser and plays audiobooks in the same player bar as music, resuming
+where each listener stopped; every person keeps their own shelf of what they are reading,
+want to read and have finished. Its catalog never writes to the books folder: an admin makes
+a book private from the app with a flag kept per edition in the catalog, so it survives a
+rescan and no file on the network drive is moved.
+
+Downloading moved out of Cella into Quaerere, its own Home Assistant add-on that imports
+none of Cella's code. It hands each finished download to Cella's inbox over a token-checked
+contract, and Cella files it, so one import path serves downloads from the add-on and from
+the Mac alike.
 
 Every release is a tagged version with a
 changelog entry and a written release and rollback process; CI runs the Python and web
