@@ -6,7 +6,7 @@ what each one does, how it works, what it has actually produced, and where it st
 Maintained as the canonical reference for these projects. When a project changes
 materially, this file changes with it.
 
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-20
 
 **How this index is organized**
 
@@ -925,6 +925,29 @@ password and installs the app in one visit. Joining has its own port that never 
 certificate: a phone's browser remembers declining one for a host and port, so a phone that
 joined on the certificate port would be refused there until the browser restarted. Tests drive a real proxy with enrolled,
 revoked and missing certificates.
+
+### medeor — Personal Health and Nutrition Log
+**Status:** Shipped. Next.js (App Router), TypeScript, Neon Postgres, Zod, Claude API, Vitest. About 22K lines of code, 37 test files, 510 tests.
+
+A single-user, login-gated tracker for a recurring schedule, food and hydration, and
+twice-weekly check-ins. The records matter more than the features, so correctness and
+durability come first. Food comes from Open Food Facts search and barcode lookup. Recipes
+imported from a URL get AI macro estimates, checked against USDA data and cached by an
+ingredient fingerprint so the same dish at a new URL skips the model. The whole record
+downloads as one JSON file.
+
+The architecturally interesting part is **write safety for records that cannot be lost**.
+The client writes optimistically through an outbox that queues writes offline and replays
+them. Each schedule save carries a content hash of the plan it started from, and the
+server answers 409 to a stale one, so two devices cannot overwrite each other. A write the
+server refuses rolls the client back and tells the user instead of vanishing, zero-row
+updates fail loudly, and every per-user write is an upsert on a client-made id, so a retry
+cannot duplicate a row. A demo mode runs the whole app on in-memory Postgres (PGlite) with
+made-up records, so UI work never touches real data.
+
+Also: the shared email-and-password account core used across these apps, numbered SQL
+migrations behind a single data-layer entry point, and a plan builder that refuses
+settings which would silently change every scheduled entry.
 
 ### ponere — content lifecycle tool
 **Status:** Shipped · Next.js (App Router), TypeScript, Postgres, Claude API
